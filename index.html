@@ -22,6 +22,7 @@ const Q=['飯糰','吐司','米粉','水餃','湯圓','珍珠粉圓','麻糬','�
 let role,code,grp,ST={t:'st',q:0,s:-1,p:0,n:6},MY={},AN={},ES,up=0,sh=0,rq,pickN=6;
 const $=s=>document.querySelector(s),pic=n=>`<img class="p" src="${I[n]}" alt="${n}">`;
 const R=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(draw)};
+function setRole(r){role=r;R()}
 const topic=()=>'mishi-rice-'+code;
 const post=o=>fetch('https://ntfy.sh/'+topic(),{method:'POST',body:JSON.stringify(o)}).catch(()=>{up=0;R()});
 function conn(){if(ES)ES.close();ES=new EventSource('https://ntfy.sh/'+topic()+'/sse?since=1h');ES.onopen=()=>{up=1;R()};ES.onerror=()=>{up=0;R()};
@@ -36,7 +37,7 @@ function start(){const n=+$('#gn').value||6;code=String(Math.floor(1000+Math.ran
 function join(){const c=$('#rc').value.trim();if(!/^\d{4}$/.test(c)||!grp){alert('請輸入 4 位數代碼並選組別');return}code=c;role='s';location.hash='r='+c;try{localStorage.setItem('mg',JSON.stringify({c,g:grp}))}catch(x){}conn();R()}
 function ans(a){if(ST.s<0||ST.s%2||ST.s>=2*N)return;const k=ST.s>>1;MY[k]=a;post({t:'ans',g:grp,k,a});R()}
 function draw(){let h='';const s=ST.s,k=s>>1,rev=s&1,n=Q[k];
-if(!role)h=`<h1>🍚 米食小偵探大挑戰</h1><button class="pri big" onclick="role='tset';R()">👩‍🏫 我是老師</button><button class="pri big" onclick="role='sset';R()">📱 我是學生</button>`;
+if(!role)h=`<h1>🍚 米食小偵探大挑戰</h1><button class="pri big" onclick="setRole('tset')">👩‍🏫 我是老師</button><button class="pri big" onclick="setRole('sset')">📱 我是學生</button>`;
 else if(role=='tset')h=`<h2>老師控制台</h2><p>有幾組？<input id="gn" type="number" min="1" max="12" value="6" style="width:3em"></p><button class="pri big" onclick="start()">建立房間</button>`;
 else if(role=='sset')h=`<h2>加入遊戲</h2><p>房間代碼<br><input id="rc" inputmode="numeric" maxlength="4" value="${code||''}"></p><p>我們是第幾組？</p><div class="g">${Array.from({length:pickN},(_,i)=>`<button class="${grp==i+1?'on':''}" onclick="grp=${i+1};R()">${i+1}</button>`).join('')}</div><button class="pri big" onclick="join()">加入</button>`;
 else if(role=='t'){const L=location.href.split('#')[0]+'#r='+code,nn=ST.n;
